@@ -1,0 +1,29 @@
+name: Compilar motor
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o motor.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle -p motor/android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: motor/android/app/build/outputs/apk/debug/*.apk }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o motor.zip
+        shell: bash
+      - run: cmake -S motor -B build
+      - run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            build/Release/main.exe
+            build/Release/game.lua
